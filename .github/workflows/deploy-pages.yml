@@ -65,8 +65,18 @@ jobs:
       - name: Package site artifact
         uses: actions/upload-pages-artifact@v3
         with:
+          # Re-runs keep artifacts from earlier attempts, and deploy-pages
+          # fails on duplicate names, so make the name unique per attempt.
+          name: github-pages-${{ github.run_attempt }}
           path: .
+
+      # The artifact list can lag behind the upload; deploy-pages looks it
+      # up only once and fails if it is not there yet.
+      - name: Wait for the artifact to become visible
+        run: sleep 15
 
       - name: Deploy to Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

@@ -1,0 +1,31 @@
+# 巡检 PR 新增文本中窜入的现代词（写字台、图书馆、公共汽车等，见 issue #45）。
+# 只在改动处加提示，不阻止合并：现代前言、晚清民国作品中均有合法用例，须人工核对。
+
+name: Check modern words
+
+on:
+  pull_request:
+    branches:
+      - data
+    paths:
+      - "**.md"
+      - ".github/scripts/check_modern_words.py"
+      - ".github/workflows/check-modern-words.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # 全库约 4.9GB：只取脚本，正文由 git diff 按需下载
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout: .github
+
+      - name: Check added text
+        # HEAD 是 PR 与目标分支的合并提交，HEAD^1 是目标分支
+        run: python3 .github/scripts/check_modern_words.py --diff HEAD^1 HEAD
